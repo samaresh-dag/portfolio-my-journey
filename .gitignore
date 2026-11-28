@@ -1,0 +1,15 @@
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Node / local dev tooling
+node_modules/
+dist/
+.vercel/
+.netlify/
+
+# Logs
+*.log
+npm-debug.log*

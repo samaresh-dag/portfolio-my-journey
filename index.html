@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SAMARESH.DAG — Interactive 2D Data Engineer Portfolio</title>
+
+  <!-- Modern Retro-Tech Display (Oxanium) + Data Terminal Mono (JetBrains Mono) + Clean Sans (Inter) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Oxanium:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS for Responsive Modals & Utility Layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            pixel: ['"Oxanium"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="stylesheet" href="./styles/portfolio.css" />
+</head>
+<body>
+
+  <!-- FULL-SCREEN 2D GAME CANVAS -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- OPTIONAL CRT SCANLINES -->
+  <div id="crt-overlay" aria-hidden="true"></div>
+
+  <!-- =========================================================
+       STEP 1: BOOT SPLASH OVERLAY
+       ========================================================= -->
+  <section id="boot-splash" aria-label="Loading SAMARESH.DAG">
+    <canvas id="boot-mascot-canvas" width="218" height="218" class="mb-4"></canvas>
+    <div class="boot-neon text-2xl sm:text-4xl mb-4">SAMARESH.DAG</div>
+    <div id="boot-bar" class="boot-bar-shell mb-4" aria-hidden="true"></div>
+    <div id="boot-status" class="font-mono text-xs text-sky-300 tracking-[0.2em]">
+      BOOTING ENGINE...
+    </div>
+  </section>
+
+  <!-- =========================================================
+       STEP 2: HOME HERO OVERLAY
+       ========================================================= -->
+  <section id="hero-overlay" aria-label="Samaresh M S Portfolio Home">
+    <div class="flex flex-col lg:flex-row items-start justify-between gap-6">
+      <!-- Left Hero Identity & Stat Cards -->
+      <div class="max-w-xl pointer-events-auto">
+        <div
+          id="hero-tag"
+          class="hero-reveal inline-flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.18em] text-sky-300 mb-3"
+        >
+          <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+          DATA ENGINEER · WELLS FARGO · BENGALURU
+        </div>
+
+        <h1 id="hero-name" class="neon-title text-3xl sm:text-5xl mb-2.5 min-h-[1.25em]"></h1>
+
+        <div
+          id="hero-sub"
+          class="hero-reveal font-mono text-xs sm:text-sm text-slate-300 tracking-wide mb-5"
+        >
+          EX-SABRE · 2x GCP CERTIFIED · APACHE ICEBERG &amp; PYSPARK
+        </div>
+
+        <!-- 2 Core Stat Cards -->
+        <div class="grid grid-cols-2 gap-3 max-w-xs mb-6">
+          <div class="stat-card">
+            <div id="stat-yrs" class="font-pixel font-extrabold text-xl sm:text-2xl text-amber-300">0+</div>
+            <div class="font-mono text-[10px] text-slate-400 tracking-wider mt-0.5">YRS EXP</div>
+          </div>
+          <div class="stat-card">
+            <div id="stat-gcp" class="font-pixel font-extrabold text-xl sm:text-2xl text-emerald-300">0x</div>
+            <div class="font-mono text-[10px] text-slate-400 tracking-wider mt-0.5">GCP CERTS</div>
+          </div>
+        </div>
+
+        <!-- Home Quick Actions -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="hero-cv-btn" type="button" class="hud-pill-btn border-amber-400 text-amber-300">
+            QUICK CV
+          </button>
+          <button id="hero-crt-btn" type="button" class="hud-pill-btn">
+            CRT: TOGGLE
+          </button>
+          <button id="hero-sfx-btn" type="button" class="hud-pill-btn border-slate-600 text-slate-400">
+            SFX: OFF
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Greeting Typewriter -->
+      <div class="max-w-sm lg:text-right mt-2 lg:mt-4">
+        <div
+          id="hero-greet-speaker"
+          class="font-pixel font-bold text-xs tracking-[0.16em] text-sky-300 mb-1.5 transition-opacity duration-300"
+          style="opacity: 0;"
+        >
+          &gt;_ SYSTEM LOG
+        </div>
+        <p id="hero-greeting" class="text-xs sm:text-sm min-h-[3.5em]"></p>
+      </div>
+    </div>
+
+    <!-- Bottom Scroll Cue -->
+    <div class="flex items-center justify-center">
+      <div class="font-mono text-[11px] text-sky-300/90 tracking-[0.22em] animate-pulse">
+        SCROLL OR USE ← → KEYS TO BEGIN JOURNEY →
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       TOP HUD: LEVEL CARD (HIDDEN UNTIL LVL 01) + RPG TELEMETRY
+       ========================================================= -->
+  <header id="top-hud">
+    <!-- Top-Left Active Level Card -->
+    <div id="hud-level-card" class="hud-card level-hidden px-3.5 py-2.5 max-w-[260px]">
+      <div id="hud-level-sub" class="font-mono text-[10px] font-semibold text-sky-300 tracking-[0.14em]">
+        LEVEL 01 · 2019 – 2023
+      </div>
+      <div id="hud-level-title" class="font-pixel font-extrabold text-xs sm:text-sm text-white tracking-wider mt-0.5">
+        NIE MYSORE
+      </div>
+    </div>
+
+    <!-- Top-Right Utilities: Quick CV, CRT Toggle & SFX (shown once Level 01 starts) -->
+    <div id="hud-utilities-card" class="hud-card px-2.5 py-2 flex flex-wrap items-center justify-end gap-2">
+      <div class="hidden" aria-hidden="true">
+        <div id="hud-hearts" class="flex items-center gap-1" aria-label="Resilience Hearts"></div>
+        <span id="skills-count">0</span>/<span id="skills-total">0</span>
+        <div id="stage-btns"></div>
+      </div>
+      <button id="hud-cv-btn" type="button" class="hud-pill-btn border-amber-400 text-amber-300">QUICK CV</button>
+      <button id="hud-crt-btn" type="button" class="hud-pill-btn">CRT: TOGGLE</button>
+      <button id="hud-sfx-btn" type="button" class="hud-pill-btn border-slate-600 text-slate-400">SFX: OFF</button>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       TRANSPARENT PHASE TYPEWRITER DIALOGUE
+       ========================================================= -->
+  <div id="phase-dialogue" aria-live="polite">
+    <span id="dialogue-mood" class="hidden"></span>
+    <div id="dialogue-typed"></div>
+  </div>
+
+  <!-- =========================================================
+       CENTER-SCREEN HORIZONTAL LASER-SHUTTER LEVEL BANNER
+       ========================================================= -->
+  <div id="level-banner" aria-live="polite">
+    <div class="banner-rail top"></div>
+    <div class="banner-sheen"></div>
+    <div id="banner-sub" class="font-mono text-[11px] sm:text-xs font-semibold text-sky-300 tracking-[0.22em] mb-1">
+      LEVEL 01 · 2019 – 2023
+    </div>
+    <div id="banner-title" class="font-pixel font-extrabold text-xl sm:text-3xl text-white tracking-[0.12em]">
+      NIE MYSORE
+    </div>
+    <div class="banner-rail bottom"></div>
+  </div>
+
+  <!-- =========================================================
+       BOTTOM HUD: INVENTORY TRAY + SKIP TO WELLS FARGO
+       ========================================================= -->
+  <footer id="bottom-hud">
+    <div class="inv-bar">
+      <span class="font-mono text-[10px] font-semibold text-slate-400 tracking-wider shrink-0 mr-1">INVENTORY</span>
+      <div id="inv-chips" class="flex items-center gap-1.5"></div>
+    </div>
+
+    <button
+      id="skip-wf-btn"
+      type="button"
+      class="pointer-events-auto hud-pill-btn border-amber-400 text-amber-300 shrink-0"
+    >
+      SKIP TO: WELLS FARGO →
+    </button>
+  </footer>
+
+  <!-- =========================================================
+       PLAYER 2: CONNECT FINALE CARD (END OF JOURNEY)
+       ========================================================= -->
+  <section id="finale-card" aria-label="Connect with Samaresh MS">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div class="font-mono text-[11px] font-semibold text-emerald-400 tracking-wider">★ DAG COMPLETE · EXIT CODE 0 ★</div>
+      <div class="font-mono text-[11px] text-slate-400">BENGALURU, IN</div>
+    </div>
+    <p class="font-sans text-xs sm:text-sm text-slate-200 leading-relaxed mb-4">
+      From manual QA to building enterprise Consent Engines, Cloud Lakehouses, and Data Quality Controls at <strong class="text-white">Wells Fargo</strong> &amp; <strong class="text-white">Sabre</strong>. Let's build resilient data systems together.
+    </p>
+
+    <div class="flex flex-wrap items-center gap-2.5">
+      <button
+        id="copy-email-btn"
+        type="button"
+        class="retro-btn bg-sky-400 text-slate-950 border-sky-100"
+      >
+        <span id="copy-email-label">EMAIL: mssamaresh34@gmail.com</span>
+      </button>
+      <a
+        href="https://www.linkedin.com/in/samaresh-m-s-882b931a0/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="retro-btn bg-blue-600 text-white border-blue-300"
+      >
+        LINKEDIN ↗
+      </a>
+      <a
+        href="https://credly.com/users/samaresh-m-s"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="retro-btn bg-emerald-600 text-white border-emerald-300"
+      >
+        CREDLY ↗
+      </a>
+      <button
+        id="finale-cv-btn"
+        type="button"
+        class="retro-btn bg-slate-800 text-sky-300 border-slate-500"
+      >
+        OPEN CV
+      </button>
+      <button
+        id="replay-btn"
+        type="button"
+        class="retro-btn bg-amber-400 text-slate-950 border-amber-200"
+      >
+        REPLAY &lt;&lt;
+      </button>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       RECRUITER QUICK CV MODAL (CLEAN SELECTABLE SUMMARY)
+       ========================================================= -->
+  <div
+    id="cv-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-end bg-black/75 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cv-modal-title"
+  >
+    <div class="w-full max-w-xl h-full bg-slate-950 border-l-2 border-sky-400 p-6 sm:p-8 overflow-y-auto text-slate-200 selectable-text">
+      <div class="flex items-start justify-between gap-4 pb-4 border-b border-slate-800 mb-6">
+        <div>
+          <div class="font-mono text-[10px] font-semibold tracking-[0.2em] text-sky-400 mb-1">RECRUITER FAST-SCAN</div>
+          <h2 id="cv-modal-title" class="font-pixel text-2xl font-extrabold text-white">SAMARESH M S</h2>
+          <p class="font-mono text-xs text-slate-400 mt-0.5">Data Engineer @ Wells Fargo · Ex-Sabre · 2x GCP Certified</p>
+        </div>
+        <button id="close-cv-btn" type="button" class="hud-pill-btn border-rose-400 text-rose-300">ESC ✕</button>
+      </div>
+
+      <div class="space-y-6 text-sm">
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 font-mono text-xs space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-white">mssamaresh34@gmail.com</span>
+            <button id="cv-copy-email" type="button" class="text-sky-400 hover:underline font-semibold cursor-pointer">Copy</button>
+          </div>
+          <div class="text-slate-400">Bengaluru, Karnataka, India</div>
+          <div class="flex gap-4 pt-1">
+            <a href="https://www.linkedin.com/in/samaresh-m-s-882b931a0/" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">LinkedIn ↗</a>
+            <a href="https://credly.com/users/samaresh-m-s" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline">Credly ↗</a>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="font-mono text-[11px] font-bold tracking-widest text-amber-300 mb-3">EXPERIENCE</h3>
+          <div class="space-y-4">
+            <div class="border-l-2 border-amber-400 pl-3.5">
+              <div class="font-semibold text-white">Data Engineer · Wells Fargo</div>
+              <div class="font-mono text-[11px] text-slate-400 mb-1">Jul 2026 – Present · Bengaluru</div>
+              <ul class="list-disc list-inside text-xs text-slate-300 space-y-1 leading-relaxed">
+                <li>Engineering the enterprise <strong>Consent Engine</strong> (100+ pipelines, 1B+ rows, 10+ sources) enforcing real-time TCPA marketing privacy.</li>
+                <li>Driving <strong>EDL to Data Private Cloud</strong> modernization — migrating legacy Hive tables to <strong>Apache Iceberg</strong> with Spark.</li>
+                <li>Enforcing automated EDL data quality SLAs (completeness, timeliness, volume) preventing stale DNC dispatches.</li>
+              </ul>
+            </div>
+
+            <div class="border-l-2 border-sky-400 pl-3.5">
+              <div class="font-semibold text-white">Data Engineer · Sabre Corporation</div>
+              <div class="font-mono text-[11px] text-slate-400 mb-1">2023 – 2026 · Bengaluru</div>
+              <ul class="list-disc list-inside text-xs text-slate-300 space-y-1 leading-relaxed">
+                <li>Built production PySpark, Airflow &amp; BigQuery ETL pipelines powering AI pricing models and UI teams.</li>
+                <li>Cut GCP Dataproc compute spend by <strong>30%</strong> via Terraform right-sizing (<code class="text-sky-300">n2-highmem-4</code> → <code class="text-emerald-300">n2/e2-standard-4</code>).</li>
+                <li>Built automated daily <strong>Discrepancy Radar</strong> across Trip, Service &amp; ConfiguredOrder — cutting manual checks by <strong>95%</strong>.</li>
+              </ul>
+            </div>
+
+            <div class="border-l-2 border-emerald-400 pl-3.5">
+              <div class="font-semibold text-white">QA Intern · Sabre Corporation</div>
+              <div class="font-mono text-[11px] text-slate-400 mb-1">First 8 Months · CargoRM</div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Executed API testing, manual testing &amp; validation — then built a Selenium script automating pre-release sanity checks, saving 2 days per cycle and earning a transition into Data Engineering.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="font-mono text-[11px] font-bold tracking-widest text-sky-300 mb-2.5">TECHNICAL ARSENAL</h3>
+          <div class="flex flex-wrap gap-1.5 font-mono text-[11px]">
+            <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700">Python</span>
+            <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700">SQL</span>
+            <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700">Spark / PySpark</span>
+            <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700">Distributed Data Processing</span>
+            <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700">Airflow</span>
+            <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700">AutoSys</span>
+            <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700">BigQuery</span>
+            <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700">Dataproc</span>
+            <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700">Apache Iceberg</span>
+            <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700">Hive / Hadoop</span>
+            <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700">GCS</span>
+            <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700">Pub/Sub</span>
+            <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700">MongoDB</span>
+            <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700">Terraform</span>
+            <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700">GitHub Actions / Jenkins</span>
+            <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700">Selenium</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5">
+            <h3 class="font-mono text-[10px] font-bold tracking-widest text-emerald-300 mb-2">CERTIFICATIONS</h3>
+            <ul class="text-xs space-y-1.5 text-slate-300">
+              <li>★ GCP Professional Data Engineer</li>
+              <li>★ GCP Associate Cloud Engineer</li>
+              <li>★ DeepLearning.AI Advanced ML</li>
+            </ul>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5">
+            <h3 class="font-mono text-[10px] font-bold tracking-widest text-amber-300 mb-2">EDUCATION</h3>
+            <div class="text-xs text-white font-semibold">NIE, Mysore</div>
+            <div class="text-xs text-slate-300">B.E. Computer Science · 9.30 CGPA</div>
+            <div class="font-mono text-[11px] text-slate-400 mt-1">2019 – 2023</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Copy Confirmation Toast -->
+  <div id="copy-toast">✓ EMAIL COPIED!</div>
+
+  <!-- =========================================================
+       MAIN 2D PORTFOLIO GAME ENGINE
+       ========================================================= -->
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
