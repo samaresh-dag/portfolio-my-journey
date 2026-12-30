@@ -31,6 +31,8 @@ samaresh-dag-portfolio/
 │       ├── socialLinksUi.js          # Hydrates Finale & Quick CV links + clipboard toast
 │       └── bootAndHero.js            # Boot splash progress & choreographed Home reveal
 ├── tests/                            # Unit, data & contract tests (Node's built-in runner)
+├── assets/                           # Site icon & link preview image
+├── tools/                            # og-card.html, the source of the preview image
 ├── package.json
 ├── .gitignore
 └── README.md
@@ -65,6 +67,18 @@ npm test
 Needs Node 22 or newer and no install. It checks the jump physics, the portfolio
 content, and that every import, element id and local file reference resolves.
 GitHub Actions runs the same command on every push.
+
+## Link Preview Image
+
+`assets/og-image.png` is a screenshot of `tools/og-card.html`. To update it, run
+`npm run dev`, then (macOS):
+
+```bash
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --user-data-dir="$(mktemp -d)" --no-first-run --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 --virtual-time-budget=8000 --screenshot="$PWD/assets/og-image.png" http://localhost:5173/tools/og-card.html
+```
+
+If the site moves to another address, replace the old one in every `canonical`
+and `og:` tag in `index.html`. `npm test` fails if they disagree.
 
 ## Push to GitHub & Deploy
 

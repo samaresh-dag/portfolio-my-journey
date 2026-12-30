@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<!-- Source of assets/og-image.png (1200x630). Not part of the site; see README "Link Preview Image". -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex" />
+  <title>Link preview card</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600&family=Oxanium:wght@700;800&display=block"
+    rel="stylesheet"
+  />
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      position: relative;
+      width: 1200px;
+      height: 630px;
+      overflow: hidden;
+      background: radial-gradient(circle at 78% 45%, #16305c 0%, #050814 62%);
+      font-family: 'Oxanium', sans-serif;
+      color: #f8fafc;
+    }
+    .text { position: absolute; left: 72px; top: 122px; width: 700px; }
+    h1 { font-size: 84px; font-weight: 800; letter-spacing: 0.04em; color: #4ade80; text-shadow: 0 5px 0 #064e3b; }
+    h2 { margin-top: 18px; font-size: 46px; font-weight: 700; }
+    p { margin-top: 30px; font: 600 27px/1.6 'JetBrains Mono', monospace; color: #7dd3fc; }
+    .cta { color: #facc15; }
+    .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 56px; background: #080e1d; border-top: 5px solid #38bdf8; }
+    canvas { position: absolute; right: 50px; bottom: 34px; }
+  </style>
+</head>
+<body>
+  <div class="ground"></div>
+  <div class="text">
+    <h1>SAMARESH M S</h1>
+    <h2>Data Engineer</h2>
+    <p>PySpark · Apache Iceberg · Airflow<br />BigQuery · Terraform · 2x GCP Certified</p>
+    <p class="cta">&gt;_ Play my career as a 2D game</p>
+  </div>
+  <canvas id="mascot" width="400" height="580"></canvas>
+  <script type="module">
+    import { drawPixelMascot } from '../src/renderers/mascot.js';
+    const canvas = document.getElementById('mascot');
+    drawPixelMascot(200, 555, 18.5, 'corporate', {}, canvas.getContext('2d'));
+  </script>
+</body>
+</html>
