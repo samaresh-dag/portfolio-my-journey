@@ -34,10 +34,6 @@ export function copyEmail() {
   copyTextWithToast(SOCIAL_LINKS.email, '✓ EMAIL COPIED!', SOCIAL_LINKS.emailHref);
 }
 
-export function copyPhone() {
-  copyTextWithToast(SOCIAL_LINKS.phoneDisplay, '✓ PHONE COPIED!', SOCIAL_LINKS.phoneHref);
-}
-
 export function hydrateSocialLinks() {
   const setLink = (id, href, text) => {
     const el = document.getElementById(id);
@@ -49,12 +45,10 @@ export function hydrateSocialLinks() {
   const emailLabel = document.getElementById('copy-email-label');
   if (emailLabel) emailLabel.textContent = `EMAIL: ${SOCIAL_LINKS.email}`;
 
-  setLink('finale-phone-link', SOCIAL_LINKS.phoneHref, `CALL: ${SOCIAL_LINKS.phoneDisplay}`);
   setLink('finale-linkedin-link', SOCIAL_LINKS.linkedin.href, 'LINKEDIN ↗');
   setLink('finale-credly-link', SOCIAL_LINKS.credly.href, 'CREDLY ↗');
 
   setLink('cv-email-link', SOCIAL_LINKS.emailHref, SOCIAL_LINKS.email);
-  setLink('cv-phone-link', SOCIAL_LINKS.phoneHref, SOCIAL_LINKS.phoneDisplay);
   setLink('cv-linkedin-link', SOCIAL_LINKS.linkedin.href, 'LinkedIn ↗');
   setLink('cv-credly-link', SOCIAL_LINKS.credly.href, 'Credly ↗');
 }

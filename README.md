@@ -13,7 +13,7 @@ samaresh-dag-portfolio/
 │   ├── main.js                       # Thin entry point booting the portfolio on load
 │   ├── config/
 │   │   ├── constants.js              # World coordinates, gate positions & font tokens
-│   │   ├── socialLinks.js            # Single source of truth: Email, Phone, LinkedIn, Credly
+│   │   ├── socialLinks.js            # Single source of truth: Email, LinkedIn, Credly
 │   │   ├── portfolioData.js          # Stages, story dialogue, 19 world skills & Arsenal board
 │   │   ├── palettes.js               # Mascot outfit themes across career chapters
 │   │   └── scenery.js                # Deterministic stars, data-center racks, packets & rain

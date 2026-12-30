@@ -23,7 +23,7 @@ import { SFX, initAudio, toggleSfxState } from '../audio/soundEngine.js';
 import { triggerReplay8xAudio } from '../audio/replayAudio.js';
 import { getPedestalMotion, getCurrentOutfit, getCurrentHearts } from './physics.js';
 import { drawPixelMascot } from '../renderers/mascot.js';
-import { hydrateSocialLinks, copyEmail, copyPhone } from '../ui/socialLinksUi.js';
+import { hydrateSocialLinks, copyEmail } from '../ui/socialLinksUi.js';
 import { createBootAndHero } from '../ui/bootAndHero.js';
 
 /* ---------------------------------------------------------

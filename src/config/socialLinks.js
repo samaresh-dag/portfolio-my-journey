@@ -7,8 +7,6 @@ export const SOCIAL_LINKS = {
   location: 'Bengaluru, Karnataka, India',
   email: 'mssamaresh34@gmail.com',
   emailHref: 'mailto:mssamaresh34@gmail.com',
-  phoneDisplay: '(+91) 7337032642',
-  phoneHref: 'tel:+917337032642',
   linkedin: {
     label: 'linkedin.com/in/samaresh-m-s-882b931a0',
     href: 'https://www.linkedin.com/in/samaresh-m-s-882b931a0/',
