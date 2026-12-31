@@ -8,7 +8,8 @@ A modular, zero-build-step **ES Modules** architecture for the **SAMARESH.DAG** 
 samaresh-dag-portfolio/
 ├── index.html                        # Clean HTML shell (markup only, no inline CSS/JS)
 ├── styles/
-│   └── portfolio.css                 # Layout, HUD, CRT scanlines, banner & modal styles
+│   ├── portfolio.css                 # Layout, HUD, CRT scanlines, banner & modal styles
+│   └── utilities.css                 # Element resets & the utility classes used in index.html
 ├── src/
 │   ├── main.js                       # Thin entry point booting the portfolio on load
 │   ├── config/
@@ -44,7 +45,7 @@ samaresh-dag-portfolio/
 - **Update Levels, Dialogue, Skills, or Arsenal:** Edit `src/config/portfolioData.js` only.
 - **Adjust Mascot Outfits / Colors:** Edit `src/config/palettes.js`.
 - **Tweak SFX or Achievement Fanfares:** Edit `src/audio/soundEngine.js`.
-- **Customize Styling / Animations:** Edit `styles/portfolio.css`.
+- **Customize Styling / Animations:** Edit `styles/portfolio.css`. If you use a new utility class in `index.html`, add its rule to `styles/utilities.css`; `npm test` names any that are missing.
 
 ## Run Locally
 
