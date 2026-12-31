@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<!-- Opened by tests/layout.test.js. Shows index.html, without the game script, in a
+     frame at each screen size, puts every level title and story line in it, and
+     reports any two boxes that overlap and any box that leaves the screen. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Layout check</title>
+</head>
+<body>
+  <script type="module">
+    import { STAGES, DIALOGUE_BEATS } from '../src/config/portfolioData.js';
+
+    const SIZES = [
+      [320, 568], [360, 640], [375, 667], [375, 812], [414, 896], [640, 900], // phones upright
+      [568, 320], [640, 360], [667, 375], [812, 375], [932, 430], // phones sideways
+      [641, 800], [768, 1024], [1024, 768], [1260, 800], [1261, 800], [1440, 900], // tablets and desktops
+    ];
+    const HOME = { name: '#hero-overlay > div > div:first-child', greeting: '#hero-overlay > div > div:last-child', cue: '#hero-overlay > div:last-child' };
+    const GAME = { level: '#hud-level-card', buttons: '#hud-utilities-card', story: '#dialogue-typed', inventory: '.inv-bar', skip: '#skip-wf-btn', finale: '#finale-card' };
+
+    const page = (await (await fetch('../index.html')).text())
+      .replace(/<script[^>]*src="\.\/src\/main\.js"[^>]*><\/script>/, '')
+      .replace('<head>', `<head><base href="${new URL('../', location.href)}" />`)
+      .replace('</head>', '<style>*, ::before, ::after { transition: none !important; animation: none !important; }</style></head>');
+
+    const problems = new Set();
+    let checked = 0;
+
+    function check(doc, size, state, boxes) {
+      const [width, height] = size;
+      const found = Object.entries(boxes)
+        .map(([name, selector]) => [name, doc.querySelector(selector)])
+        .filter(([, el]) => el.getClientRects().length > 0 && doc.defaultView.getComputedStyle(el).opacity !== '0')
+        .map(([name, el]) => [name, el.getBoundingClientRect()]);
+      found.forEach(([name, a], i) => {
+        checked++;
+        if (a.left < -1 || a.top < -1 || a.right > width + 1 || a.bottom > height + 1) {
+          problems.add(`${width}x${height} ${state}: ${name} leaves the screen`);
+        }
+        for (const [other, b] of found.slice(i + 1)) {
+          const overlapX = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+          const overlapY = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+          if (overlapX > 1 && overlapY > 1) problems.add(`${width}x${height} ${state}: ${name} overlaps ${other}`);
+        }
+      });
+    }
+
+    async function checkSize(size) {
+      const frame = document.createElement('iframe');
+      [frame.width, frame.height] = size;
+      frame.style.border = '0';
+      frame.srcdoc = page;
+      const loaded = new Promise((done) => frame.addEventListener('load', done));
+      document.body.append(frame);
+      await loaded;
+      const doc = frame.contentDocument;
+      const $ = (selector) => doc.querySelector(selector);
+
+      $('#boot-splash').remove();
+      $('#hero-name').textContent = 'SAMARESH M S';
+      $('#hero-greeting').textContent = 'Welcome to my interactive DAG! Just scroll gently to walk through my journey from NIE Mysore to Sabre & Wells Fargo.';
+      await doc.fonts.ready;
+      check(doc, size, 'home', HOME);
+
+      $('#hero-overlay').style.display = 'none';
+      for (const id of ['top-hud', 'bottom-hud', 'phase-dialogue']) $(`#${id}`).classList.add('visible');
+      $('#hud-level-card').classList.remove('level-hidden');
+      $('#inv-chips').innerHTML = '<span class="inv-chip">Distributed Data Processing</span>'.repeat(6);
+      await doc.fonts.ready;
+      for (const stage of STAGES.slice(1)) {
+        $('#hud-level-sub').textContent = stage.sub;
+        $('#hud-level-title').textContent = stage.title;
+        for (const beat of DIALOGUE_BEATS) {
+          $('#dialogue-typed').textContent = beat.text;
+          check(doc, size, 'story', GAME);
+        }
+      }
+      $('#finale-card').classList.add('show');
+      check(doc, size, 'finale', GAME);
+      frame.remove();
+    }
+
+    try {
+      await Promise.all(SIZES.map(checkSize));
+    } catch (error) {
+      problems.add(`layout check crashed: ${error.stack}`);
+    }
+    await fetch('/report', { method: 'POST', body: JSON.stringify({ sizes: SIZES.length, checked, problems: [...problems] }) });
+  </script>
+</body>
+</html>
